@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Notely – Design Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue:     #2563EB;
+    --blue-600: #1D4ED8;
+    --blue-100: #DBEAFE;
+    --blue-50:  #EFF6FF;
+    --gray-50:  #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --white:    #FFFFFF;
+    --red:      #EF4444;
+    --green:    #10B981;
+    --purple:   #8B5CF6;
+    --yellow:   #F59E0B;
+    --radius:   8px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --sidebar-w: 220px;
+    --titlebar-h: 40px;
+  }
+  html { font-family: 'Inter', sans-serif; font-size: 14px; color: var(--gray-900); background: #E8ECF4; }
+  body { min-height: 100vh; padding: 32px 24px; display: flex; flex-direction: column; gap: 48px; }
+
+  /* ── Section Labels ── */
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--gray-400); margin-bottom: 12px;
+  }
+
+  /* ── App Window Shell ── */
+  .window {
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    border: 1px solid var(--gray-200);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* Title Bar */
+  .titlebar {
+    height: var(--titlebar-h);
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .titlebar__controls { display: flex; gap: 8px; }
+  .dot {
+    width: 13px; height: 13px; border-radius: 50%;
+    cursor: pointer;
+  }
+  .dot--close  { background: #FF5F57; }
+  .dot--min    { background: #FFBD2E; }
+  .dot--max    { background: #28CA41; }
+  .titlebar__title {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    font-size: 13px; font-weight: 600; color: var(--gray-600);
+  }
+
+  /* App Body */
+  .app-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    min-height: 600px;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--white);
+    border-right: 1px solid var(--gray-200);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .sidebar__logo {
+    display: flex; align-items: center; gap: 10px;
+    padding: 20px 16px 16px;
+  }
+  .logo-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: var(--blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+  }
+  .logo-name { font-size: 15px; font-weight: 700; color: var(--gray-900); }
+
+  .sidebar__nav { padding: 8px 8px 0; flex: 1; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    position: relative;
+    margin-bottom: 2px;
+    transition: background 0.15s;
+  }
+  .nav-item:hover { background: var(--gray-50); }
+  .nav-item.active {
+    background: var(--blue-50);
+  }
+  .nav-item.active::after {
+    content: '';
+    position: absolute; right: 0; top: 4px; bottom: 4px;
+    width: 3px; background: var(--blue); border-radius: 2px;
+  }
+  .nav-icon {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: var(--gray-100);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .nav-item.active .nav-icon { background: var(--blue-100); }
+  .nav-label {
+    font-size: 13.5px; font-weight: 500; color: var(--gray-600);
+    transition: color 0.15s;
+  }
+  .nav-item.active .nav-label { font-weight: 600; color: var(--blue); }
+
+  .sidebar__divider { height: 1px; background: var(--gray-200); margin: 8px 0; }
+
+  .sidebar__user {
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 10px;
+    border-top: 1px solid var(--gray-200);
+    margin-top: auto;
+  }
+  .user-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--blue-50);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--blue);
+    flex-shrink: 0;
+  }
+  .user-info { overflow: hidden; }
+  .user-name { font-size: 13px; font-weight: 600; color: var(--gray-900); }
+  .user-email { font-size: 11px; color: var(--gray-400); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ── Main Content ── */
+  .main { flex: 1; overflow-y: auto; background: var(--gray-50); }
+
+  /* ── Auth Screens ── */
+  .auth-bg {
+    min-height: 500px;
+    background: var(--gray-50);
+    display: flex; align-items: center; justify-content: center;
+    padding: 48px 24px;
+  }
+  .auth-card {
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+    padding: 40px;
+    width: 100%;
+    max-width: 420px;
+    border: 1px solid var(--gray-200);
+  }
+  .auth-logo {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    margin-bottom: 28px;
+  }
+  .auth-logo-icon {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: var(--blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 700; color: #fff;
+  }
+  .auth-title { font-size: 22px; font-weight: 700; color: var(--gray-900); text-align: center; }
+  .auth-subtitle { font-size: 14px; color: var(--gray-500); text-align: center; margin-top: 4px; }
+
+  .form-group { margin-bottom: 18px; }
+  .form-label { font-size: 13px; font-weight: 500; color: var(--gray-700); margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%; padding: 10px 12px;
+    border: 1.5px solid var(--gray-200); border-radius: var(--radius);
+    font-family: 'Inter', sans-serif; font-size: 14px; color: var(--gray-900);
+    background: var(--white); outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .form-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  .form-input::placeholder { color: var(--gray-400); }
+
+  .form-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .forgot-link { font-size: 13px; font-weight: 500; color: var(--blue); cursor: pointer; }
+  .forgot-link:hover { text-decoration: underline; }
+
+  .btn-primary {
+    width: 100%; padding: 11px;
+    background: var(--blue); color: #fff;
+    border: none; border-radius: var(--radius);
+    font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: background 0.15s, transform 0.1s;
+  }
+  .btn-primary:hover { background: var(--blue-600); }
+  .btn-primary:active { transform: scale(0.99); }
+
+  .auth-footer { text-align: center; margin-top: 20px; font-size: 13px; color: var(--gray-500); }
+  .auth-footer a { color: var(--blue); font-weight: 500; cursor: pointer; text-decoration: none; }
+  .auth-footer a:hover { text-decoration: underline; }
+
+  /* ── Calendar ── */
+  .calendar-wrap { padding: 28px 32px; }
+  .cal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+  }
+  .cal-month { font-size: 20px; font-weight: 700; color: var(--gray-900); }
+  .cal-controls { display: flex; align-items: center; gap: 8px; }
+  .cal-nav-btn {
+    width: 34px; height: 34px; border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius); background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 15px; color: var(--gray-500);
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .cal-nav-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .btn-new-event {
+    padding: 8px 16px; background: var(--blue); color: #fff;
+    border: none; border-radius: var(--radius);
+    font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .btn-new-event:hover { background: var(--blue-600); }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--gray-200); border-radius: var(--radius); overflow: hidden; }
+  .cal-day-header {
+    background: var(--gray-50); padding: 8px 4px;
+    text-align: center; font-size: 11px; font-weight: 600;
+    color: var(--gray-400); letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .cal-cell {
+    background: var(--white); min-height: 100px; padding: 8px;
+    display: flex; flex-direction: column; gap: 4px;
+    cursor: pointer; transition: background 0.12s;
+    position: relative;
+  }
+  .cal-cell:hover { background: var(--gray-50); }
+  .cal-cell.selected { background: var(--blue-50); }
+  .cal-cell.other-month { background: var(--gray-50); }
+  .cal-cell.other-month .cal-date { color: var(--gray-300); }
+  .cal-date {
+    font-size: 12px; font-weight: 500; color: var(--gray-600);
+    width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; flex-shrink: 0;
+  }
+  .cal-date.today { background: var(--blue); color: #fff; font-weight: 700; }
+  .cal-event-chip {
+    font-size: 11px; font-weight: 500; padding: 2px 6px;
+    border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chip-blue   { background: rgba(37,99,235,0.12); color: var(--blue); }
+  .chip-purple { background: rgba(139,92,246,0.12); color: var(--purple); }
+  .chip-green  { background: rgba(16,185,129,0.12); color: var(--green); }
+  .chip-red    { background: rgba(239,68,68,0.12);  color: var(--red); }
+
+  /* Calendar + Detail split */
+  .cal-split { display: flex; gap: 0; height: 100%; }
+  .cal-main { flex: 1; padding: 28px 24px 28px 32px; overflow-y: auto; }
+  .cal-detail {
+    width: 280px; min-width: 280px;
+    border-left: 1px solid var(--gray-200);
+    background: var(--white);
+    padding: 24px;
+    display: flex; flex-direction: column; gap: 16px;
+    overflow-y: auto;
+  }
+  .cal-detail-date { font-size: 15px; font-weight: 700; color: var(--gray-900); }
+  .cal-detail-sub  { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+  .detail-divider  { height: 1px; background: var(--gray-200); }
+
+  .event-card {
+    border: 1.5px solid var(--blue-100);
+    border-left: 4px solid var(--blue);
+    border-radius: var(--radius);
+    background: var(--blue-50);
+    padding: 12px 14px;
+  }
+  .event-card-title { font-size: 13px; font-weight: 600; color: var(--gray-900); }
+  .event-card-time  { font-size: 12px; color: var(--gray-500); margin-top: 3px; }
+  .event-tag {
+    display: inline-block; margin-top: 8px;
+    font-size: 11px; font-weight: 500; padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .btn-add-event {
+    width: 100%; padding: 9px;
+    background: var(--blue); color: #fff;
+    border: none; border-radius: var(--radius);
+    font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background 0.15s;
+    margin-top: auto;
+  }
+  .btn-add-event:hover { background: var(--blue-600); }
+
+  /* ── Notes Layout ── */
+  .notes-split {
+    display: flex; height: 100%;
+  }
+  .notes-list {
+    width: 280px; min-width: 280px;
+    border-right: 1px solid var(--gray-200);
+    background: var(--white);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .notes-list-header {
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .notes-list-title { font-size: 16px; font-weight: 700; color: var(--gray-900); }
+  .btn-new-note {
+    padding: 7px 12px; background: var(--blue); color: #fff;
+    border: none; border-radius: var(--radius);
+    font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .btn-new-note:hover { background: var(--blue-600); }
+
+  .notes-cards { overflow-y: auto; flex: 1; }
+  .note-card {
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--gray-100);
+    cursor: pointer; transition: background 0.12s;
+    position: relative;
+  }
+  .note-card:hover { background: var(--gray-50); }
+  .note-card.active {
+    background: var(--blue-50);
+    border-bottom-color: var(--blue-100);
+  }
+  .note-card.active::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px; background: var(--blue); border-radius: 0 2px 2px 0;
+  }
+  .note-card-title { font-size: 13px; font-weight: 600; color: var(--gray-900); margin-bottom: 4px; }
+  .note-card-preview {
+    font-size: 12px; color: var(--gray-500); line-height: 1.5;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .note-card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 8px;
+  }
+  .note-card-time { font-size: 11px; color: var(--gray-400); }
+
+  /* Priority badges */
+  .badge {
+    font-size: 10px; font-weight: 600; padding: 2px 7px;
+    border-radius: 20px; letter-spacing: 0.03em;
+  }
+  .badge-high   { background: rgba(239,68,68,0.1);  color: var(--red); }
+  .badge-medium { background: rgba(245,158,11,0.12); color: var(--yellow); }
+  .badge-low    { background: rgba(16,185,129,0.12); color: var(--green); }
+
+  /* Note Editor */
+  .note-editor {
+    flex: 1; display: flex; flex-direction: column;
+    background: var(--white); overflow: hidden;
+  }
+  .editor-toolbar {
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .editor-toolbar-title { font-size: 16px; font-weight: 700; color: var(--gray-900); }
+  .editor-actions { display: flex; gap: 8px; }
+  .btn-icon {
+    width: 32px; height: 32px; border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius); background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 14px; color: var(--gray-500);
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-icon:hover { border-color: var(--red); color: var(--red); }
+
+  .fmt-bar {
+    padding: 8px 24px;
+    border-bottom: 1px solid var(--gray-100);
+    display: flex; gap: 4px; flex-wrap: wrap;
+    flex-shrink: 0; background: var(--gray-50);
+  }
+  .fmt-btn {
+    padding: 4px 9px; border: 1.5px solid var(--gray-200);
+    border-radius: 6px; background: var(--white);
+    font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500;
+    color: var(--gray-600); cursor: pointer;
+    transition: border-color 0.12s, background 0.12s, color 0.12s;
+  }
+  .fmt-btn:hover  { border-color: var(--blue); color: var(--blue); }
+  .fmt-btn.active { border-color: var(--blue); background: var(--blue-50); color: var(--blue); }
+
+  .editor-content {
+    flex: 1; padding: 28px 32px;
+    overflow-y: auto; line-height: 1.7;
+  }
+  .editor-doc-title { font-size: 22px; font-weight: 700; color: var(--gray-900); margin-bottom: 4px; }
+  .editor-meta { font-size: 12px; color: var(--gray-400); margin-bottom: 24px; }
+  .editor-h2 { font-size: 16px; font-weight: 600; color: var(--gray-900); margin: 20px 0 8px; }
+  .editor-p  { font-size: 14px; color: var(--gray-600); margin-bottom: 12px; line-height: 1.75; }
+  .editor-list { padding-left: 20px; margin-bottom: 12px; }
+  .editor-list li { font-size: 14px; color: var(--gray-600); margin-bottom: 4px; line-height: 1.7; }
+  .cursor { display: inline-block; width: 2px; height: 18px; background: var(--blue); margin-left: 1px; vertical-align: middle; animation: blink 1.1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Work section filter bar */
+  .work-filter-bar {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex; gap: 6px; flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .filter-btn {
+    padding: 5px 12px; border: 1.5px solid var(--gray-200);
+    border-radius: 20px; background: var(--white);
+    font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500;
+    color: var(--gray-500); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover  { border-color: var(--blue); color: var(--blue); }
+  .filter-btn.active { border-color: var(--blue); background: var(--blue-50); color: var(--blue); font-weight: 600; }
+
+  /* ── Confirmation Dialog ── */
+  .dialog-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.3);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 50; backdrop-filter: blur(2px);
+  }
+  .dialog {
+    background: var(--white);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    padding: 28px 32px;
+    width: 360px; max-width: 90vw;
+  }
+  .dialog-icon {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(239,68,68,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 16px;
+  }
+  .dialog-title { font-size: 17px; font-weight: 700; color: var(--gray-900); margin-bottom: 8px; }
+  .dialog-body  { font-size: 14px; color: var(--gray-500); line-height: 1.6; margin-bottom: 24px; }
+  .dialog-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .btn-cancel {
+    padding: 9px 18px; border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius); background: var(--white);
+    font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500;
+    color: var(--gray-700); cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .btn-cancel:hover { border-color: var(--gray-400); }
+  .btn-danger {
+    padding: 9px 18px; border: none; border-radius: var(--radius);
+    background: var(--red); color: #fff;
+    font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .btn-danger:hover { background: #DC2626; }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .sidebar { width: 64px; min-width: 64px; }
+    .logo-name, .nav-label, .sidebar__user .user-info { display: none; }
+    .sidebar__logo { justify-content: center; padding: 20px 0 16px; }
+    .sidebar__nav { padding: 8px 8px 0; }
+    .nav-item { justify-content: center; padding: 10px; }
+    .nav-item.active::after { right: -2px; }
+    .sidebar__user { justify-content: center; padding: 14px 0; }
+    .cal-detail { width: 220px; min-width: 220px; }
+    .notes-list { width: 220px; min-width: 220px; }
+  }
+  @media (max-width: 680px) {
+    body { padding: 16px 8px; gap: 32px; }
+    .app-body { flex-direction: column; }
+    .sidebar {
+      width: 100%; min-width: unset; flex-direction: row; height: auto;
+      border-right: none; border-bottom: 1px solid var(--gray-200);
+    }
+    .sidebar__logo { padding: 12px; }
+    .logo-name { display: block; }
+    .sidebar__nav { display: flex; flex-direction: row; padding: 8px; gap: 4px; flex: 1; }
+    .nav-label { display: block; }
+    .nav-item { padding: 7px 10px; margin-bottom: 0; }
+    .nav-item.active::after { right: unset; top: unset; bottom: -8px; left: 4px; right: 4px; width: auto; height: 3px; }
+    .sidebar__divider { display: none; }
+    .sidebar__user { display: none; }
+    .cal-split { flex-direction: column; }
+    .cal-detail { width: 100%; min-width: unset; border-left: none; border-top: 1px solid var(--gray-200); }
+    .notes-split { flex-direction: column; }
+    .notes-list { width: 100%; min-width: unset; max-height: 300px; }
+    .cal-cell { min-height: 64px; }
+    .cal-event-chip { display: none; }
+  }
+
+  /* ── Page Sections ── */
+  .screens-grid {
+    display: grid; gap: 32px;
+  }
+  .screen-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+  }
+  @media (max-width: 900px) {
+    .screen-row { grid-template-columns: 1fr; }
+  }
+
+  /* Context menu */
+  /* ── Overview / Dashboard ── */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 28px 32px 0;
+  }
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .stat-card-label { font-size: 12px; font-weight: 500; color: var(--gray-500); }
+  .stat-card-value { font-size: 28px; font-weight: 700; color: var(--gray-900); line-height: 1.1; }
+  .stat-card-sub   { font-size: 12px; color: var(--gray-400); }
+  .stat-card-icon  {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; margin-bottom: 4px;
+  }
+  .icon-blue   { background: var(--blue-50); }
+  .icon-green  { background: rgba(16,185,129,0.1); }
+  .icon-purple { background: rgba(139,92,246,0.1); }
+  .icon-yellow { background: rgba(245,158,11,0.1); }
+
+  .overview-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr 320px;
+    gap: 16px;
+    padding: 16px 32px 28px;
+  }
+  .overview-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .overview-card-header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--gray-100);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .overview-card-title { font-size: 14px; font-weight: 600; color: var(--gray-900); }
+  .overview-card-link  { font-size: 12px; font-weight: 500; color: var(--blue); cursor: pointer; }
+  .overview-card-link:hover { text-decoration: underline; }
+
+  .ov-event-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--gray-100);
+    cursor: pointer; transition: background 0.12s;
+  }
+  .ov-event-item:last-child { border-bottom: none; }
+  .ov-event-item:hover { background: var(--gray-50); }
+  .ov-event-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+  .ov-event-info { flex: 1; min-width: 0; }
+  .ov-event-title { font-size: 13px; font-weight: 500; color: var(--gray-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ov-event-time  { font-size: 11px; color: var(--gray-400); margin-top: 1px; }
+  .ov-event-day   { font-size: 11px; font-weight: 600; color: var(--gray-400); flex-shrink: 0; }
+
+  .ov-note-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--gray-100);
+    cursor: pointer; transition: background 0.12s;
+  }
+  .ov-note-item:last-child { border-bottom: none; }
+  .ov-note-item:hover { background: var(--gray-50); }
+  .ov-note-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--gray-100);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0; margin-top: 1px;
+  }
+  .ov-note-info { flex: 1; min-width: 0; }
+  .ov-note-title   { font-size: 13px; font-weight: 500; color: var(--gray-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ov-note-preview { font-size: 12px; color: var(--gray-400); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .ov-note-time    { font-size: 11px; color: var(--gray-400); flex-shrink: 0; margin-top: 2px; }
+
+  .ov-work-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--gray-100);
+    cursor: pointer; transition: background 0.12s;
+  }
+  .ov-work-item:last-child { border-bottom: none; }
+  .ov-work-item:hover { background: var(--gray-50); }
+  .ov-work-title { font-size: 13px; font-weight: 500; color: var(--gray-900); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Mini calendar strip */
+  .mini-cal {
+    padding: 16px 20px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .mini-cal-header {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .mini-cal-month { font-size: 13px; font-weight: 600; color: var(--gray-900); }
+  .mini-cal-nav   { display: flex; gap: 4px; }
+  .mini-nav-btn {
+    width: 24px; height: 24px; border: 1px solid var(--gray-200);
+    border-radius: 6px; background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: var(--gray-400); cursor: pointer;
+  }
+  .mini-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+    text-align: center;
+  }
+  .mini-day-h { font-size: 10px; font-weight: 600; color: var(--gray-400); padding: 3px 0; }
+  .mini-day   {
+    font-size: 11px; padding: 4px 2px; border-radius: 6px;
+    cursor: pointer; color: var(--gray-700); transition: background 0.1s;
+  }
+  .mini-day:hover   { background: var(--gray-100); }
+  .mini-day.today   { background: var(--blue); color: #fff; font-weight: 700; }
+  .mini-day.has-ev  { font-weight: 600; color: var(--blue); }
+  .mini-day.other   { color: var(--gray-300); }
+
+  .greeting-bar {
+    padding: 28px 32px 0;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap;
+  }
+  .greeting-text h1 { font-size: 22px; font-weight: 700; color: var(--gray-900); }
+  .greeting-text p  { font-size: 14px; color: var(--gray-500); margin-top: 4px; }
+  .greeting-actions { display: flex; gap: 8px; }
+
+  @media (max-width: 1100px) {
+    .overview-grid { grid-template-columns: repeat(2, 1fr); }
+    .overview-body { grid-template-columns: 1fr 1fr; }
+    .overview-body > *:last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 680px) {
+    .overview-grid { grid-template-columns: repeat(2, 1fr); padding: 16px; }
+    .overview-body { grid-template-columns: 1fr; padding: 0 16px 20px; }
+    .greeting-bar  { padding: 16px 16px 0; }
+  }
+
+  .ctx-menu {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    box-shadow: var(--shadow-lg);
+    padding: 6px;
+    min-width: 160px;
+  }
+  .ctx-item {
+    padding: 7px 12px; border-radius: 6px;
+    font-size: 13px; color: var(--gray-700); cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: background 0.1s;
+  }
+  .ctx-item:hover { background: var(--gray-50); }
+  .ctx-item.danger { color: var(--red); }
+  .ctx-item.danger:hover { background: rgba(239,68,68,0.06); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION 1 — AUTH SCREENS
+══════════════════════════════════════════════════════════ -->
+<div>
+  <p class="section-label">Auth Screens</p>
+  <div class="screen-row">
+
+    <!-- Login -->
+    <div class="window">
+      <div class="titlebar">
+        <div class="titlebar__controls">
+          <div class="dot dot--close"></div>
+          <div class="dot dot--min"></div>
+          <div class="dot dot--max"></div>
+        </div>
+        <span class="titlebar__title">Notely</span>
+      </div>
+      <div class="auth-bg">
+        <div class="auth-card">
+          <div class="auth-logo">
+            <div class="auth-logo-icon">N</div>
+            <div>
+              <div class="auth-title">Welcome back</div>
+              <div class="auth-subtitle">Sign in to your account to continue</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email address</label>
+            <input class="form-input" type="email" placeholder="you@example.com"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-input" type="password" placeholder="••••••••"/>
+          </div>
+          <div class="form-row">
+            <span></span>
+            <span class="forgot-link">Forgot password?</span>
+          </div>
+          <button class="btn-primary">Sign in</button>
+          <div class="auth-footer">Don't have an account? <a href="#">Sign up</a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sign Up -->
+    <div class="window">
+      <div class="titlebar">
+        <div class="titlebar__controls">
+          <div class="dot dot--close"></div>
+          <div class="dot dot--min"></div>
+          <div class="dot dot--max"></div>
+        </div>
+        <span class="titlebar__title">Notely</span>
+      </div>
+      <div class="auth-bg">
+        <div class="auth-card">
+          <div class="auth-logo">
+            <div class="auth-logo-icon">N</div>
+            <div>
+              <div class="auth-title">Create your account</div>
+              <div class="auth-subtitle">Start organizing your life today</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Full name</label>
+            <input class="form-input" type="text" placeholder="Jeppe Kristoffersen"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email address</label>
+            <input class="form-input" type="email" placeholder="you@example.com"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-input" type="password" placeholder="••••••••"/>
+          </div>
+          <button class="btn-primary">Create account</button>
+          <div class="auth-footer">Already have an account? <a href="#">Sign in</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION 2 — OVERVIEW
+══════════════════════════════════════════════════════════ -->
+<div>
+  <p class="section-label">Overview / Dashboard</p>
+  <div class="window">
+    <div class="titlebar">
+      <div class="titlebar__controls">
+        <div class="dot dot--close"></div>
+        <div class="dot dot--min"></div>
+        <div class="dot dot--max"></div>
+      </div>
+      <span class="titlebar__title">Notely</span>
+    </div>
+    <div class="app-body">
+      <!-- Sidebar -->
+      <nav class="sidebar">
+        <div class="sidebar__logo">
+          <div class="logo-icon">N</div>
+          <span class="logo-name">Notely</span>
+        </div>
+        <div class="sidebar__nav">
+          <div class="nav-item active">
+            <div class="nav-icon">🏠</div>
+            <span class="nav-label">Overview</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">📅</div>
+            <span class="nav-label">Calendar</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">📝</div>
+            <span class="nav-label">Notes</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">💼</div>
+            <span class="nav-label">Work</span>
+          </div>
+        </div>
+        <div class="sidebar__divider"></div>
+        <div class="sidebar__user">
+          <div class="user-avatar">JK</div>
+          <div class="user-info">
+            <div class="user-name">Jeppe K.</div>
+            <div class="user-email">jeppekris@icloud.com</div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Main content -->
+      <div class="main">
+
+        <!-- Greeting -->
+        <div class="greeting-bar">
+          <div class="greeting-text">
+            <h1>Good morning, Jeppe 👋</h1>
+            <p>Friday, April 17, 2026 · Here's what's on your plate today.</p>
+          </div>
+          <div class="greeting-actions">
+            <button class="btn-new-event">+ New Event</button>
+            <button class="btn-new-note" style="background:var(--gray-100);color:var(--gray-700);border:1.5px solid var(--gray-200);">+ New Note</button>
+          </div>
+        </div>
+
+        <!-- Stat cards -->
+        <div class="overview-grid">
+          <div class="stat-card">
+            <div class="stat-card-icon icon-blue">📅</div>
+            <div class="stat-card-label">Events today</div>
+            <div class="stat-card-value">2</div>
+            <div class="stat-card-sub">Next: Sprint demo at 2:00 PM</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon icon-purple">📝</div>
+            <div class="stat-card-label">Total notes</div>
+            <div class="stat-card-value">24</div>
+            <div class="stat-card-sub">3 edited this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon icon-red" style="background:rgba(239,68,68,0.1);">💼</div>
+            <div class="stat-card-label">High priority tasks</div>
+            <div class="stat-card-value">3</div>
+            <div class="stat-card-sub">2 due this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon icon-green">✅</div>
+            <div class="stat-card-label">Completed this week</div>
+            <div class="stat-card-value">7</div>
+            <div class="stat-card-sub">↑ 2 more than last week</div>
+          </div>
+        </div>
+
+        <!-- Main body grid -->
+        <div class="overview-body">
+
+          <!-- Upcoming events -->
+          <div class="overview-card">
+            <div class="overview-card-header">
+              <span class="overview-card-title">Upcoming Events</span>
+              <span class="overview-card-link">View calendar →</span>
+            </div>
+            <div class="ov-event-item">
+              <div class="ov-event-dot" style="background:var(--green);"></div>
+              <div class="ov-event-info">
+                <div class="ov-event-title">Sprint demo</div>
+                <div class="ov-event-time">2:00 PM – 3:00 PM</div>
+              </div>
+              <span class="ov-event-day">Today</span>
+            </div>
+            <div class="ov-event-item">
+              <div class="ov-event-dot" style="background:var(--blue);"></div>
+              <div class="ov-event-info">
+                <div class="ov-event-title">Team standup</div>
+                <div class="ov-event-time">9:30 AM – 9:45 AM</div>
+              </div>
+              <span class="ov-event-day">Today</span>
+            </div>
+            <div class="ov-event-item">
+              <div class="ov-event-dot" style="background:var(--purple);"></div>
+              <div class="ov-event-info">
+                <div class="ov-event-title">Design review</div>
+                <div class="ov-event-time">11:00 AM – 12:00 PM</div>
+              </div>
+              <span class="ov-event-day">Apr 22</span>
+            </div>
+            <div class="ov-event-item">
+              <div class="ov-event-dot" style="background:var(--red);"></div>
+              <div class="ov-event-info">
+                <div class="ov-event-title">Deadline — Auth refactor</div>
+                <div class="ov-event-time">End of day</div>
+              </div>
+              <span class="ov-event-day">Apr 25</span>
+            </div>
+            <div class="ov-event-item">
+              <div class="ov-event-dot" style="background:var(--blue);"></div>
+              <div class="ov-event-info">
+                <div class="ov-event-title">Lunch w/ Kim</div>
+                <div class="ov-event-time">12:30 PM – 1:30 PM</div>
+              </div>
+              <span class="ov-event-day">Apr 28</span>
+            </div>
+          </div>
+
+          <!-- Recent notes -->
+          <div class="overview-card">
+            <div class="overview-card-header">
+              <span class="overview-card-title">Recent Notes</span>
+              <span class="overview-card-link">View all →</span>
+            </div>
+            <div class="ov-note-item">
+              <div class="ov-note-icon">📝</div>
+              <div class="ov-note-info">
+                <div class="ov-note-title">Project Kickoff Notes</div>
+                <div class="ov-note-preview">Discussed scope and timeline for Q2 launch...</div>
+              </div>
+              <span class="ov-note-time">2:30 PM</span>
+            </div>
+            <div class="ov-note-item">
+              <div class="ov-note-icon">📝</div>
+              <div class="ov-note-info">
+                <div class="ov-note-title">Weekly Retrospective</div>
+                <div class="ov-note-preview">What went well: deployment pipeline, team comms...</div>
+              </div>
+              <span class="ov-note-time">Yesterday</span>
+            </div>
+            <div class="ov-note-item">
+              <div class="ov-note-icon">📝</div>
+              <div class="ov-note-info">
+                <div class="ov-note-title">Ideas – App Redesign</div>
+                <div class="ov-note-preview">Consider a split-panel layout for mobile views...</div>
+              </div>
+              <span class="ov-note-time">Apr 14</span>
+            </div>
+            <div class="ov-note-item">
+              <div class="ov-note-icon">📝</div>
+              <div class="ov-note-info">
+                <div class="ov-note-title">Meeting with Legal</div>
+                <div class="ov-note-preview">Session token compliance requirements outlined...</div>
+              </div>
+              <span class="ov-note-time">Apr 12</span>
+            </div>
+            <div class="ov-note-item">
+              <div class="ov-note-icon">📝</div>
+              <div class="ov-note-info">
+                <div class="ov-note-title">Book Recommendations</div>
+                <div class="ov-note-preview">Designing Data-Intensive Applications, SICP...</div>
+              </div>
+              <span class="ov-note-time">Apr 10</span>
+            </div>
+          </div>
+
+          <!-- Right column: Mini calendar + Work tasks -->
+          <div style="display:flex;flex-direction:column;gap:16px;">
+
+            <!-- Mini calendar -->
+            <div class="overview-card">
+              <div class="overview-card-header">
+                <span class="overview-card-title">April 2026</span>
+                <div class="mini-cal-nav">
+                  <button class="mini-nav-btn">‹</button>
+                  <button class="mini-nav-btn">›</button>
+                </div>
+              </div>
+              <div class="mini-cal">
+                <div class="mini-grid">
+                  <div class="mini-day-h">S</div><div class="mini-day-h">M</div><div class="mini-day-h">T</div>
+                  <div class="mini-day-h">W</div><div class="mini-day-h">T</div><div class="mini-day-h">F</div><div class="mini-day-h">S</div>
+                  <!-- Row 1 -->
+                  <div class="mini-day other">29</div><div class="mini-day other">30</div><div class="mini-day other">31</div>
+                  <div class="mini-day">1</div><div class="mini-day">2</div><div class="mini-day">3</div><div class="mini-day">4</div>
+                  <!-- Row 2 -->
+                  <div class="mini-day">5</div><div class="mini-day">6</div><div class="mini-day">7</div>
+                  <div class="mini-day">8</div><div class="mini-day">9</div>
+                  <div class="mini-day has-ev">10</div><div class="mini-day">11</div>
+                  <!-- Row 3 -->
+                  <div class="mini-day">12</div><div class="mini-day">13</div>
+                  <div class="mini-day has-ev">14</div>
+                  <div class="mini-day">15</div><div class="mini-day">16</div>
+                  <div class="mini-day today">17</div><div class="mini-day">18</div>
+                  <!-- Row 4 -->
+                  <div class="mini-day">19</div><div class="mini-day">20</div><div class="mini-day">21</div>
+                  <div class="mini-day has-ev">22</div><div class="mini-day">23</div><div class="mini-day">24</div>
+                  <div class="mini-day has-ev">25</div>
+                  <!-- Row 5 -->
+                  <div class="mini-day">26</div><div class="mini-day">27</div><div class="mini-day">28</div>
+                  <div class="mini-day">29</div><div class="mini-day">30</div>
+                  <div class="mini-day other">1</div><div class="mini-day other">2</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- High priority work -->
+            <div class="overview-card" style="flex:1;">
+              <div class="overview-card-header">
+                <span class="overview-card-title">Priority Tasks</span>
+                <span class="overview-card-link">View all →</span>
+              </div>
+              <div class="ov-work-item">
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;"></div>
+                <span class="ov-work-title">API Auth Refactor</span>
+                <span class="badge badge-high">High</span>
+              </div>
+              <div class="ov-work-item">
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;"></div>
+                <span class="ov-work-title">Q2 Launch Checklist</span>
+                <span class="badge badge-high">High</span>
+              </div>
+              <div class="ov-work-item">
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--yellow);flex-shrink:0;"></div>
+                <span class="ov-work-title">Design System Audit</span>
+                <span class="badge badge-medium">Medium</span>
+              </div>
+              <div class="ov-work-item">
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--yellow);flex-shrink:0;"></div>
+                <span class="ov-work-title">Onboarding Flow Copy</span>
+                <span class="badge badge-medium">Medium</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION 3 — CALENDAR
+══════════════════════════════════════════════════════════ -->
+<div>
+  <p class="section-label">Calendar Section</p>
+  <div class="window">
+    <div class="titlebar">
+      <div class="titlebar__controls">
+        <div class="dot dot--close"></div>
+        <div class="dot dot--min"></div>
+        <div class="dot dot--max"></div>
+      </div>
+      <span class="titlebar__title">Notely</span>
+    </div>
+    <div class="app-body">
+      <!-- Sidebar -->
+      <nav class="sidebar">
+        <div class="sidebar__logo">
+          <div class="logo-icon">N</div>
+          <span class="logo-name">Notely</span>
+        </div>
+        <div class="sidebar__nav">
+          <div class="nav-item active">
+            <div class="nav-icon">📅</div>
+            <span class="nav-label">Calendar</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">📝</div>
+            <span class="nav-label">Notes</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">💼</div>
+            <span class="nav-label">Work</span>
+          </div>
+        </div>
+        <div class="sidebar__divider"></div>
+        <div class="sidebar__user">
+          <div class="user-avatar">JK</div>
+          <div class="user-info">
+            <div class="user-name">Jeppe K.</div>
+            <div class="user-email">jeppekris@icloud.com</div>
+          </div>
+        </div>
+      </nav>
+      <!-- Calendar Main -->
+      <div class="main">
+        <div class="cal-split" style="height:100%;min-height:560px;">
+          <div class="cal-main">
+            <div class="cal-header">
+              <span class="cal-month">April 2026</span>
+              <div class="cal-controls">
+                <button class="btn-new-event">+ New Event</button>
+                <button class="cal-nav-btn">‹</button>
+                <button class="cal-nav-btn">›</button>
+              </div>
+            </div>
+            <div class="cal-grid">
+              <!-- Day headers -->
+              <div class="cal-day-header">Sun</div>
+              <div class="cal-day-header">Mon</div>
+              <div class="cal-day-header">Tue</div>
+              <div class="cal-day-header">Wed</div>
+              <div class="cal-day-header">Thu</div>
+              <div class="cal-day-header">Fri</div>
+              <div class="cal-day-header">Sat</div>
+              <!-- Row 1: Mar 29–Apr 4 -->
+              <div class="cal-cell other-month"><span class="cal-date">29</span></div>
+              <div class="cal-cell other-month"><span class="cal-date">30</span></div>
+              <div class="cal-cell other-month"><span class="cal-date">31</span></div>
+              <div class="cal-cell"><span class="cal-date">1</span></div>
+              <div class="cal-cell"><span class="cal-date">2</span></div>
+              <div class="cal-cell"><span class="cal-date">3</span></div>
+              <div class="cal-cell"><span class="cal-date">4</span></div>
+              <!-- Row 2 -->
+              <div class="cal-cell"><span class="cal-date">5</span></div>
+              <div class="cal-cell"><span class="cal-date">6</span></div>
+              <div class="cal-cell"><span class="cal-date">7</span></div>
+              <div class="cal-cell"><span class="cal-date">8</span></div>
+              <div class="cal-cell"><span class="cal-date">9</span></div>
+              <div class="cal-cell">
+                <span class="cal-date">10</span>
+                <span class="cal-event-chip chip-blue">Team standup</span>
+              </div>
+              <div class="cal-cell"><span class="cal-date">11</span></div>
+              <!-- Row 3 -->
+              <div class="cal-cell"><span class="cal-date">12</span></div>
+              <div class="cal-cell"><span class="cal-date">13</span></div>
+              <div class="cal-cell">
+                <span class="cal-date">14</span>
+                <span class="cal-event-chip chip-purple">Design review</span>
+              </div>
+              <div class="cal-cell"><span class="cal-date">15</span></div>
+              <div class="cal-cell"><span class="cal-date">16</span></div>
+              <div class="cal-cell selected">
+                <span class="cal-date today">17</span>
+                <span class="cal-event-chip chip-green">Sprint demo</span>
+              </div>
+              <div class="cal-cell"><span class="cal-date">18</span></div>
+              <!-- Row 4 -->
+              <div class="cal-cell"><span class="cal-date">19</span></div>
+              <div class="cal-cell"><span class="cal-date">20</span></div>
+              <div class="cal-cell"><span class="cal-date">21</span></div>
+              <div class="cal-cell">
+                <span class="cal-date">22</span>
+                <span class="cal-event-chip chip-blue">Lunch w/ Kim</span>
+              </div>
+              <div class="cal-cell"><span class="cal-date">23</span></div>
+              <div class="cal-cell"><span class="cal-date">24</span></div>
+              <div class="cal-cell">
+                <span class="cal-date">25</span>
+                <span class="cal-event-chip chip-red">Deadline</span>
+              </div>
+              <!-- Row 5 -->
+              <div class="cal-cell"><span class="cal-date">26</span></div>
+              <div class="cal-cell"><span class="cal-date">27</span></div>
+              <div class="cal-cell"><span class="cal-date">28</span></div>
+              <div class="cal-cell"><span class="cal-date">29</span></div>
+              <div class="cal-cell"><span class="cal-date">30</span></div>
+              <div class="cal-cell other-month"><span class="cal-date">1</span></div>
+              <div class="cal-cell other-month"><span class="cal-date">2</span></div>
+            </div>
+          </div>
+          <!-- Detail Panel -->
+          <div class="cal-detail">
+            <div>
+              <div class="cal-detail-date">Thursday, April 17</div>
+              <div class="cal-detail-sub">1 event today</div>
+            </div>
+            <div class="detail-divider"></div>
+            <div class="event-card">
+              <div class="event-card-title">Sprint demo</div>
+              <div class="event-card-time">2:00 PM – 3:00 PM</div>
+              <span class="event-tag chip-green">Work</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <button style="flex:1;padding:7px;border:1.5px solid var(--gray-200);border-radius:var(--radius);background:var(--white);font-family:Inter,sans-serif;font-size:12px;font-weight:500;color:var(--gray-600);cursor:pointer;">✏️ Edit</button>
+              <button style="flex:1;padding:7px;border:1.5px solid rgba(239,68,68,0.3);border-radius:var(--radius);background:rgba(239,68,68,0.05);font-family:Inter,sans-serif;font-size:12px;font-weight:500;color:var(--red);cursor:pointer;">🗑 Delete</button>
+            </div>
+            <button class="btn-add-event">+ Add Event</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION 3 — NOTES
+══════════════════════════════════════════════════════════ -->
+<div>
+  <p class="section-label">Notes Section</p>
+  <div class="window">
+    <div class="titlebar">
+      <div class="titlebar__controls">
+        <div class="dot dot--close"></div>
+        <div class="dot dot--min"></div>
+        <div class="dot dot--max"></div>
+      </div>
+      <span class="titlebar__title">Notely</span>
+    </div>
+    <div class="app-body">
+      <nav class="sidebar">
+        <div class="sidebar__logo">
+          <div class="logo-icon">N</div>
+          <span class="logo-name">Notely</span>
+        </div>
+        <div class="sidebar__nav">
+          <div class="nav-item">
+            <div class="nav-icon">📅</div>
+            <span class="nav-label">Calendar</span>
+          </div>
+          <div class="nav-item active">
+            <div class="nav-icon">📝</div>
+            <span class="nav-label">Notes</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">💼</div>
+            <span class="nav-label">Work</span>
+          </div>
+        </div>
+        <div class="sidebar__divider"></div>
+        <div class="sidebar__user">
+          <div class="user-avatar">JK</div>
+          <div class="user-info">
+            <div class="user-name">Jeppe K.</div>
+            <div class="user-email">jeppekris@icloud.com</div>
+          </div>
+        </div>
+      </nav>
+      <div class="main" style="display:flex;height:100%;">
+        <div class="notes-split" style="width:100%;min-height:560px;">
+          <!-- Notes List -->
+          <div class="notes-list">
+            <div class="notes-list-header">
+              <span class="notes-list-title">Notes</span>
+              <button class="btn-new-note">+ New</button>
+            </div>
+            <div class="notes-cards">
+              <div class="note-card active">
+                <div class="note-card-title">Project Kickoff Notes</div>
+                <div class="note-card-preview">Discussed scope and timeline for Q2 launch. Key stakeholders present...</div>
+                <div class="note-card-footer"><span class="note-card-time">Today, 2:30 PM</span></div>
+              </div>
+              <div class="note-card">
+                <div class="note-card-title">Weekly Retrospective</div>
+                <div class="note-card-preview">What went well: deployment pipeline, team comms, async standups...</div>
+                <div class="note-card-footer"><span class="note-card-time">Yesterday</span></div>
+              </div>
+              <div class="note-card">
+                <div class="note-card-title">Ideas – App Redesign</div>
+                <div class="note-card-preview">Consider a split-panel layout for mobile views and better nav...</div>
+                <div class="note-card-footer"><span class="note-card-time">Apr 14</span></div>
+              </div>
+              <div class="note-card">
+                <div class="note-card-title">Meeting with Legal</div>
+                <div class="note-card-preview">Session token compliance requirements outlined by legal team...</div>
+                <div class="note-card-footer"><span class="note-card-time">Apr 12</span></div>
+              </div>
+              <div class="note-card">
+                <div class="note-card-title">Book Recommendations</div>
+                <div class="note-card-preview">Designing Data-Intensive Applications, SICP, Clean Architecture...</div>
+                <div class="note-card-footer"><span class="note-card-time">Apr 10</span></div>
+              </div>
+              <div class="note-card">
+                <div class="note-card-title">Personal Journal</div>
+                <div class="note-card-preview">Reflect on last quarter goals and outcomes, set intentions for May...</div>
+                <div class="note-card-footer"><span class="note-card-time">Apr 8</span></div>
+              </div>
+            </div>
+          </div>
+          <!-- Editor -->
+          <div class="note-editor">
+            <div class="editor-toolbar">
+              <span class="editor-toolbar-title">Project Kickoff Notes</span>
+              <div class="editor-actions">
+                <button class="btn-icon" title="Delete note">🗑</button>
+              </div>
+            </div>
+            <div class="fmt-bar">
+              <button class="fmt-btn active">B</button>
+              <button class="fmt-btn"><i>I</i></button>
+              <button class="fmt-btn"><u>U</u></button>
+              <button class="fmt-btn">H1</button>
+              <button class="fmt-btn">H2</button>
+              <button class="fmt-btn">—</button>
+              <button class="fmt-btn">• List</button>
+              <button class="fmt-btn">Link</button>
+            </div>
+            <div class="editor-content">
+              <div class="editor-doc-title">Project Kickoff Notes</div>
+              <div class="editor-meta">April 17, 2026 · 2:30 PM</div>
+              <div class="editor-h2">Overview</div>
+              <p class="editor-p">Discussed the full scope and timeline for the Q2 product launch. Key stakeholders present: design, engineering, and product leadership. Alignment reached on deliverables.</p>
+              <div class="editor-h2">Action Items</div>
+              <ul class="editor-list">
+                <li>Finalize design specs by April 22</li>
+                <li>Set up CI/CD pipeline — engineering lead</li>
+                <li>Schedule user testing sessions for May 5</li>
+                <li>Send recap email to all stakeholders</li>
+              </ul>
+              <div class="editor-h2">Notes</div>
+              <p class="editor-p">Budget approved for external UX testing. Confirm vendor by end of week.<span class="cursor"></span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION 4 — WORK
+══════════════════════════════════════════════════════════ -->
+<div>
+  <p class="section-label">Work Section</p>
+  <div class="window">
+    <div class="titlebar">
+      <div class="titlebar__controls">
+        <div class="dot dot--close"></div>
+        <div class="dot dot--min"></div>
+        <div class="dot dot--max"></div>
+      </div>
+      <span class="titlebar__title">Notely</span>
+    </div>
+    <div class="app-body">
+      <nav class="sidebar">
+        <div class="sidebar__logo">
+          <div class="logo-icon">N</div>
+          <span class="logo-name">Notely</span>
+        </div>
+        <div class="sidebar__nav">
+          <div class="nav-item">
+            <div class="nav-icon">📅</div>
+            <span class="nav-label">Calendar</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon">📝</div>
+            <span class="nav-label">Notes</span>
+          </div>
+          <div class="nav-item active">
+            <div class="nav-icon">💼</div>
+            <span class="nav-label">Work</span>
+          </div>
+        </div>
+        <div class="sidebar__divider"></div>
+        <div class="sidebar__user">
+          <div class="user-avatar">JK</div>
+          <div class="user-info">
+            <div class="user-name">Jeppe K.</div>
+            <div class="user-email">jeppekris@icloud.com</div>
+          </div>
+        </div>
+      </nav>
+      <div class="main" style="display:flex;height:100%;">
+        <div class="notes-split" style="width:100%;min-height:560px;">
+          <!-- Work List -->
+          <div class="notes-list">
+            <div class="notes-list-header">
+              <span class="notes-list-title">Work</span>
+              <button class="btn-new-note">+ New</button>
+            </div>
+            <div class="work-filter-bar">
+              <button class="filter-btn active">All</button>
+              <button class="filter-btn">🔴 High</button>
+              <button class="filter-btn">🟡 Medium</button>
+              <button class="filter-btn">🟢 Low</button>
+            </div>
+            <div class="notes-cards">
+              <div class="note-card active">
+                <div class="note-card-title">API Auth Refactor</div>
+                <div class="note-card-preview">Migrate session tokens to new compliant storage layer per legal...</div>
+                <div class="note-card-footer">
+                  <span class="note-card-time">Today</span>
+                  <span class="badge badge-high">High</span>
+                </div>
+              </div>
+              <div class="note-card">
+                <div class="note-card-title">Q2 Launch Checklist</div>
+                <div class="note-card-preview">All items for the May product launch tracked and assigned...</div>
+                <div class="note-card-footer">
+                  <span class="note-card-time">Yesterday</span>
+                  <span class="badge badge-high">High</span>
+                </div>
+              </div>
+              <div class="note-card">
+                <div class="note-card-title">Design System Audit</div>
+                <div class="note-card-preview">Review current component library against new brand guidelines...</div>
+                <div class="note-card-footer">
+                  <span class="note-card-time">Apr 15</span>
+                  <span class="badge badge-medium">Medium</span>
+                </div>
+              </div>
+              <div class="note-card">
+                <div class="note-card-title">Onboarding Flow Copy</div>
+                <div class="note-card-preview">Update microcopy for the new user onboarding steps and tooltips...</div>
+                <div class="note-card-footer">
+                  <span class="note-card-time">Apr 13</span>
+                  <span class="badge badge-medium">Medium</span>
+                </div>
+              </div>
+              <div class="note-card">
+                <div class="note-card-title">Dependency Updates</div>
+                <div class="note-card-preview">Bump stale packages, run audit, resolve any vulnerabilities...</div>
+                <div class="note-card-footer">
+                  <span class="note-card-time">Apr 10</span>
+                  <span class="badge badge-low">Low</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Editor -->
+          <div class="note-editor">
+            <div class="editor-toolbar">
+              <span class="editor-toolbar-title">API Auth Refactor</span>
+              <div class="editor-actions">
+                <span class="badge badge-high" style="margin-right:8px;">High Priority</span>
+                <button class="btn-icon" title="Delete">🗑</button>
+              </div>
+            </div>
+            <div class="fmt-bar">
+              <button class="fmt-btn active">B</button>
+              <button class="fmt-btn"><i>I</i></button>
+              <button class="fmt-btn">H1</button>
+              <button class="fmt-btn">H2</button>
+              <button class="fmt-btn">• List</button>
+              <button class="fmt-btn">Link</button>
+              <div style="flex:1"></div>
+              <select style="font-family:Inter,sans-serif;font-size:12px;border:1.5px solid var(--gray-200);border-radius:6px;padding:3px 8px;color:var(--gray-600);background:var(--white);cursor:pointer;outline:none;">
+                <option>🔴 High</option>
+                <option>🟡 Medium</option>
+                <option>🟢 Low</option>
+              </select>
+            </div>
+            <div class="editor-content">
+              <div class="editor-doc-title">API Auth Refactor</div>
+              <div class="editor-meta">April 17, 2026 · High Priority</div>
+              <div class="editor-h2">Background</div>
+              <p class="editor-p">Legal has flagged the current session token storage as non-compliant with new regulations. All tokens must be migrated to the encrypted vault service before May 1.</p>
+              <div class="editor-h2">Tasks</div>
+              <ul class="editor-list">
+                <li>Audit all current token storage points in the codebase</li>
+                <li>Implement vault service SDK integration</li>
+                <li>Write migration script for existing sessions</li>
+                <li>Update tests and staging environment</li>
+                <li>Get security sign-off before deploying to prod</li>
+              </ul>
+              <div class="editor-h2">Deadline</div>
+              <p class="editor-p">Must be completed and reviewed by <strong>April 28, 2026</strong>.<span class="cursor"></span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION 5 — UI COMPONENTS (Context Menu + Dialog)
+══════════════════════════════════════════════════════════ -->
+<div>
+  <p class="section-label">UI Components</p>
+  <div class="screen-row">
+    <!-- Context Menu -->
+    <div style="background:var(--white);border-radius:12px;padding:32px;box-shadow:0 1px 3px rgba(0,0,0,0.08);border:1px solid var(--gray-200);">
+      <div style="font-size:12px;font-weight:600;color:var(--gray-400);margin-bottom:16px;letter-spacing:0.05em;">RIGHT-CLICK CONTEXT MENU</div>
+      <div class="ctx-menu" style="display:inline-block;">
+        <div class="ctx-item">✏️ Edit note</div>
+        <div class="ctx-item">📋 Duplicate</div>
+        <div class="ctx-item">📌 Pin to top</div>
+        <div style="height:1px;background:var(--gray-200);margin:4px 0;"></div>
+        <div class="ctx-item danger">🗑 Delete note</div>
+      </div>
+    </div>
+    <!-- Delete Confirmation Dialog -->
+    <div style="background:var(--white);border-radius:12px;padding:32px;box-shadow:0 1px 3px rgba(0,0,0,0.08);border:1px solid var(--gray-200);">
+      <div style="font-size:12px;font-weight:600;color:var(--gray-400);margin-bottom:16px;letter-spacing:0.05em;">DELETE CONFIRMATION DIALOG</div>
+      <div class="dialog" style="position:relative;width:100%;max-width:360px;">
+        <div class="dialog-icon">🗑</div>
+        <div class="dialog-title">Delete note?</div>
+        <div class="dialog-body">This will permanently delete <strong>"Project Kickoff Notes"</strong>. This action cannot be undone.</div>
+        <div class="dialog-actions">
+          <button class="btn-cancel">Cancel</button>
+          <button class="btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
